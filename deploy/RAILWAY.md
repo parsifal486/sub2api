@@ -1,5 +1,6 @@
-# 在 Railway 部署 Sub2API
+# 在 Railway 部署 Fafnir · 法夫纳龙窟号池
 
+Railway 项目名为 `Fafnir`，应用服务为 `fafnir`，数据卷为 `fafnir-data`。
 部署源：`parsifal486/sub2api` 的 `deploy/railway` 分支，构建上下文为仓库根目录。
 新服务在下方两种方式中选一种。**推送分支本身不会创建 Railway 项目。**
 
@@ -16,7 +17,7 @@
 
 ## 方式一：控制面板
 
-1. 创建空服务 `sub2api`，挂载卷。把模板粘贴到应用的 Variables，填好四个空值再保存。
+1. 创建空服务 `fafnir`，挂载卷。把模板粘贴到应用的 Variables，填好四个空值再保存。
    不要将模板当成 shell 脚本执行，也不要用空值覆盖已有密钥。
 2. 在服务的 **Settings → Source** 连接 GitHub 仓库，选 `deploy/railway`，确认开启自动部署。
    使用仓库根目录和 `Dockerfile.railway`（模板已设 `RAILWAY_DOCKERFILE_PATH`）。
