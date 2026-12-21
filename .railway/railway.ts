@@ -1,11 +1,11 @@
 import { defineRailway, github, project, service, volume } from "railway/iac";
 
 // Only manage the app and its data volume, not Postgres or Redis.
-export const partial = "fafnir";
+export const partial = "smaug2";
 
 export default defineRailway(() => {
-  const data = volume("fafnir-data");
-  const app = service("fafnir", {
+  const data = volume("smaug2-data");
+  const app = service("smaug2", {
     source: github("parsifal486/sub2api", { branch: "deploy/railway" }),
     build: {
       builder: "DOCKERFILE",
@@ -22,7 +22,7 @@ export default defineRailway(() => {
     volumeMounts: { "/app/data": data },
   });
 
-  return project("Fafnir", {
+  return project("alert-intuition", {
     resources: [app, data],
     // The dashboard owns the variable references and credentials.
     variables: { managed: false },
