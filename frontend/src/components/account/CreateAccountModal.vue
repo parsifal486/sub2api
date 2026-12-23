@@ -3695,6 +3695,10 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-label="t('admin.accounts.openai.codexCLIOnly')"
+            :aria-checked="codexCLIOnlyEnabled"
+            data-testid="create-codex-cli-only-toggle"
             @click="codexCLIOnlyEnabled = !codexCLIOnlyEnabled"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -5624,7 +5628,7 @@ watch(
   }
 )
 
-// Gemini AI Studio OAuth availability (requires operator-configured OAuth client)
+// Apply defaults on account type changes, not on submit, so operators can opt out.
 watch(
   [accountCategory, () => form.platform],
   ([category, platform]) => {
@@ -5634,6 +5638,7 @@ watch(
       codexRequestCompressionEnabled.value = false
       codexVideoReadBridgeMode.value = category === 'apikey' ? 'disabled' : 'inherit'
     } else if (platform === 'openai' && category === 'oauth-based') {
+      codexCLIOnlyEnabled.value = true
       codexVideoReadBridgeMode.value = 'inherit'
     }
     if (platform !== 'openai' || category !== 'apikey') {
@@ -5647,6 +5652,7 @@ watch(
   }
 )
 
+// Gemini AI Studio OAuth availability (requires operator-configured OAuth client)
 watch(
   [() => props.show, () => form.platform, accountCategory],
   async ([show, platform, category]) => {

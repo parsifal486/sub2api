@@ -97,6 +97,7 @@ const OAuthAuthorizationFlowStub = defineComponent({
     initialInputMethod: String,
   },
   data: () => ({ inputMethod: 'manual' }),
+  methods: { reset: vi.fn() },
   emits: ['import-codex-session', 'import-codex-pat', 'validate-refresh-token'],
   template: `
     <div>
@@ -484,6 +485,46 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
     expect(showWarningMock).toHaveBeenCalledWith(
       'admin.accounts.syncUpstreamModelsMetadataIncomplete'
     )
+  })
+
+  it('defaults to official Codex clients only for new OpenAI OAuth accounts', async () => {
+    const wrapper = await openCodexImportStep()
+    await wrapper.get('[data-testid="import-codex-session"]').trigger('click')
+    await flushPromises()
+
+    const extra = importCodexSessionMock.mock.calls[0][0].extra
+    expect(extra.codex_cli_only).toBe(true)
+    expect(extra).not.toHaveProperty('codex_cli_only_allow_app_server')
+    expect(extra).not.toHaveProperty('openai_responses_flatten_namespaces')
+    wrapper.unmount()
+  })
+
+  it('respects the official Codex clients opt-out and resets it on the next creation', async () => {
+    const wrapper = mountModal()
+    const toggle = '[data-testid="create-codex-cli-only-toggle"]'
+    await selectButtonByText(wrapper, 'OpenAI')
+    await selectButtonByText(wrapper, 'API Key')
+    expect(wrapper.find(toggle).exists()).toBe(false)
+    await selectButtonByText(wrapper, 'OAuth')
+    expect(wrapper.get(toggle).attributes('aria-checked')).toBe('true')
+    await wrapper.get(toggle).trigger('click')
+    await wrapper.get('[data-tour="account-form-name"]').setValue('OAuth override')
+    await wrapper.get('#create-account-form').trigger('submit.prevent')
+    await wrapper.get('[data-testid="import-codex-session"]').trigger('click')
+    await flushPromises()
+    expect(importCodexSessionMock.mock.calls[0][0].extra).not.toHaveProperty('codex_cli_only')
+
+    await wrapper.setProps({ show: false })
+    await wrapper.setProps({ show: true })
+    await selectButtonByText(wrapper, 'OpenAI')
+    expect(wrapper.get(toggle).attributes('aria-checked')).toBe('true')
+    wrapper.unmount()
+  })
+
+  it('does not send the official Codex client restriction for OpenAI API keys', async () => {
+    const wrapper = await submitApiKeyAccount('openai')
+    expect(createAccountMock.mock.calls[0][0].extra).not.toHaveProperty('codex_cli_only')
+    wrapper.unmount()
   })
 
   // namespace 摊平是仅 OAuth 的兼容开关：API Key 走 chat completions 回退桥时由桥自行摊平
